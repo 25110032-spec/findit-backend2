@@ -1,0 +1,63 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIND IT | 新規登録</title>
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body>
+  <div class="card">
+    <a href="index.html" class="logo">● FIND IT</a>
+    <h1>新規登録</h1>
+    <p class="subtitle" id="stepDescription">お名前・メールアドレス・パスワードを入力してください。</p>
+
+    <form id="registerForm">
+      <div class="form-group">
+        <label for="name">お名前（ニックネーム可）</label>
+        <input type="text" id="name" placeholder="山田 太郎" required />
+      </div>
+      <div class="form-group">
+        <label for="email">メールアドレス</label>
+        <input type="email" id="email" placeholder="example@gmail.com" required />
+      </div>
+      <div class="form-group">
+        <label for="password">パスワード</label>
+        <input type="password" id="password" placeholder="パスワードを設定" required />
+      </div>
+      <button type="submit" class="btn" id="registerBtn">認証コードを送信する</button>
+    </form>
+
+    <form id="otpForm" class="hidden">
+      <div class="form-group">
+        <label for="otpCode">6桁の認証コード（有効期限：5分）</label>
+        <input
+          type="text"
+          id="otpCode"
+          class="otp-input"
+          inputmode="numeric"
+          pattern="\d{6}"
+          maxlength="6"
+          placeholder="000000"
+          required
+        />
+      </div>
+      <button type="submit" class="btn" id="verifyBtn">認証して登録完了</button>
+      <button type="button" class="btn btn-secondary" id="backToRegisterBtn">入力画面に戻る</button>
+    </form>
+
+    <div id="messageBox" class="message"></div>
+
+    <div class="links">
+      すでにアカウントをお持ちの方は <a href="login.html">ログイン</a>
+    </div>
+    <div class="home-link-wrap">
+      <a href="index.html" class="home-link">← ホームに戻る</a>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/signup.js"></script>
+</body>
+</html>

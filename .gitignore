@@ -1,0 +1,24 @@
+# 仮想環境
+venv/
+.venv/
+
+# Pythonキャッシュファイル
+__pycache__/
+*.pyc
+*.pyo
+
+# データベースファイル（ユーザー情報・OTPの保護）
+*.db
+*.sqlite3
+
+# 画像アップロード先（個人情報・画像データ保護）
+uploads/*
+!uploads/.gitkeep
+
+# 環境変数・パスワードファイル
+.env
+*.env
+
+# VSCode設定
+.vscode/
+.vercel

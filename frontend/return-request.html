@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>返却手続き・受け渡し調整 | FIND IT</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/return-request.css" />
+  <script src="js/api.js"></script>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="logo-wrap">
+        <span class="logo-dot"></span>
+        <span class="logo-text">FIND IT</span>
+      </a>
+      <nav class="header-nav" style="display: flex; align-items: center; gap: 20px;">
+        <a href="index.html" style="text-decoration: none; color: #64748b; font-size: 14px; font-weight: 600;">ホーム</a>
+        <a href="found-items.html" style="text-decoration: none; color: #64748b; font-size: 14px; font-weight: 600;">拾得物検索</a>
+        <a href="my-items.html" style="text-decoration: none; color: #64748b; font-size: 14px; font-weight: 600;">登録一覧</a>
+        <a href="mypage.html" style="text-decoration: none; color: #0284c7; font-size: 14px; font-weight: 700;">マイページ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="return-container">
+    <div class="top-nav-row">
+      <a href="javascript:history.back()" class="back-link">← 前の画面へ戻る</a>
+      <a href="mypage.html" class="btn-sub-link">マイページへ</a>
+    </div>
+
+    <div class="page-heading">
+      <span class="pill-teal">返却手続き・受け取り申請</span>
+      <h1>返却手続き・受け渡し調整</h1>
+      <p>本人確認のための特徴と受け取り予定情報を入力して、登録者へ返却申請を送信します。</p>
+    </div>
+
+    <!-- 対象アイテム概要カード -->
+    <section class="panel-card" id="target-item-box">
+      <p class="loading-text">対象アイテム情報を読み込んでいます...</p>
+    </section>
+
+    <!-- ① 未申請時に表示：返却手続き申請フォーム（「チャットで相談」は廃止） -->
+    <section class="panel-card" id="request-form-panel">
+      <h2 class="section-title">受け取り申請フォーム</h2>
+
+      <form id="returnProcedureForm">
+        <div class="form-group">
+          <label class="form-label">受け取り方法 <span class="req-badge">必須</span></label>
+          <div class="radio-grid">
+            <label class="radio-card">
+              <input type="radio" name="contact_method" value="施設窓口での受け取り" checked />
+              <span>施設窓口での受け取り</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-row-2col">
+          <div class="form-group">
+            <label for="preferred_datetime" class="form-label">受け取り希望日時（任意）</label>
+            <input
+              type="text"
+              id="preferred_datetime"
+              class="form-input"
+              placeholder="例：11月28日 17:00以降"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="preferred_location" class="form-label">施設窓口・交番名（任意）</label>
+            <input
+              type="text"
+              id="preferred_location"
+              class="form-input"
+              placeholder="例：岡山駅 遺失物窓口 / 大学事務局窓口"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="proof_message" class="form-label">
+            本人確認の特徴・連絡事項 <span class="req-badge">必須</span>
+          </label>
+          <textarea
+            id="proof_message"
+            class="form-textarea"
+            rows="4"
+            required
+            placeholder="持ち主であることを確認できる特徴（中に入っているカード名義、傷の位置、ストラップやロック画面の特徴など）を入力してください。"
+          ></textarea>
+        </div>
+
+        <button type="submit" id="submitRequestBtn" class="btn-submit-main">
+          返却手続きを申し込む
+        </button>
+        <div id="submit-status-msg" class="status-feedback" role="status"></div>
+      </form>
+    </section>
+
+    <!-- ② 申請済み時に表示：申請サマリー ＆ 受け渡し連絡チャット -->
+    <section class="panel-card" id="coordination-chat-panel" style="display: none;">
+      <div class="chat-header-row" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
+        <div>
+          <span class="pill-blue">受け渡し連絡チャット</span>
+          <h2 class="section-title" style="margin: 6px 0 0;">登録者・申請者との受け渡し連絡</h2>
+        </div>
+        <button
+          type="button"
+          id="blockPartnerBtn"
+          style="height: 34px; padding: 0 12px; background: #fef2f2; color: #dc2626; border: 1px solid #fca5a5; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;"
+        >
+          🚫 相手をブロック・通報する
+        </button>
+      </div>
+
+      <div id="sent-summary-box" class="summary-box"></div>
+
+      <div id="chat-messages-list" class="chat-messages-box">
+        <p class="loading-text">メッセージを読み込んでいます...</p>
+      </div>
+
+      <div id="chat-moderation-alert" style="display:none; margin-top:8px; padding:10px 12px; background:#fef2f2; border:1px solid #fca5a5; border-radius:8px; color:#b91c1c; font-size:13px; font-weight:700;"></div>
+
+      <form id="chatSendForm" class="chat-input-form">
+        <input
+          type="text"
+          id="chatMessageInput"
+          class="form-input"
+          placeholder="窓口情報や受け取り予定日などの連絡を入力（個人情報・外部SNS誘導は禁止）..."
+          required
+        />
+        <button type="submit" id="chatSendBtn" class="btn-chat-send">送信</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/return-request.js"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>詳細画面 - FIND IT</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/item-detail.css">
+  <!-- ★追加：Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="js/api.js"></script>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="logo-wrap">
+        <span class="logo-dot"></span>
+        <span class="logo-text">FIND IT</span>
+      </a>
+      <nav class="header-nav" style="display: flex; align-items: center; gap: 20px;">
+        <a href="index.html" style="text-decoration: none; color: #64748b; font-size: 14px; font-weight: 600;">ホーム</a>
+        <a href="found-items.html" style="text-decoration: none; color: #64748b; font-size: 14px; font-weight: 600;">拾得物検索</a>
+        <a href="my-items.html" style="text-decoration: none; color: #64748b; font-size: 14px; font-weight: 600;">登録一覧</a>
+        <a href="mypage.html" style="text-decoration: none; color: #0284c7; font-size: 14px; font-weight: 700;">マイページ</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="header-actions" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px;">
+      <a href="javascript:history.back()" class="back-link">← 戻る</a>
+      <a href="mypage.html" class="btn-back-mypage">マイページへ戻る</a>
+    </div>
+
+    <h2>登録情報詳細</h2>
+    <div id="detail-content">
+      <p class="loading">読込中...</p>
+    </div>
+
+    <!-- ① 自分の投稿のときだけ表示：ステータス管理 ＆ 削除エリア -->
+    <div class="status-section" id="owner-controls-section" style="display: none;">
+      <h3>ステータス更新</h3>
+      <div class="status-controls">
+        <select id="status-select">
+          <option value="ACTIVE">有効 (未解決)</option>
+          <option value="RESOLVED">解決済み (返却済み)</option>
+          <option value="CLOSED">公開終了</option>
+        </select>
+        <button type="button" id="update-status-btn" class="btn-primary">更新する</button>
+      </div>
+      <div id="update-msg" role="status"></div>
+
+      <div class="danger-zone">
+        <div class="danger-text">
+          <h4>登録内容の削除</h4>
+          <p>誤って登録した場合など、このアイテムの情報を完全に削除します（元に戻せません）。</p>
+        </div>
+        <button type="button" id="delete-item-btn" class="btn-danger">この登録を削除する</button>
+      </div>
+      <div id="delete-msg" role="status"></div>
+    </div>
+
+    <!-- ② 他人の投稿のときだけ表示：返却手続き画面への遷移エリア -->
+    <div class="return-section" id="return-procedure-section" style="display: none;">
+      <div class="return-header">
+        <span class="return-badge">返却手続き・受け取り申請</span>
+        <h3>このアイテムの返却手続きへ進む</h3>
+        <p id="return-guide-text">ご自身の落とし物に該当する場合は、本人確認の特徴と受け渡し希望方法を入力して申請できます。</p>
+      </div>
+      <a id="go-return-page-btn" href="return-request.html" class="btn-return-link">
+        返却手続き画面へ進む
+      </a>
+    </div>
+  </div>
+
+  <!-- ★追加：Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/item-detail.js"></script>
+</body>
+</html>

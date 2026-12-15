@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>登録した落とし物・拾い物一覧 | FIND IT</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/my-items.css" />
+  <script src="js/api.js"></script>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="logo-wrap">
+        <span class="logo-dot"></span>
+        <span class="logo-text">FIND IT</span>
+      </a>
+      <nav class="header-nav">
+        <a href="index.html" class="nav-link">ホーム</a>
+        <a href="register.html" class="nav-link">登録する</a>
+        <a href="found-items.html" class="nav-link">拾得物検索</a>
+        <a href="mypage.html" class="nav-link">マイページ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="myitems-container">
+    <div class="myitems-top-bar">
+      <div>
+        <h1 class="myitems-title">登録した落とし物・拾い物一覧</h1>
+        <p class="myitems-subtitle">AIマッチングにかけたいアイテムを選択してください。</p>
+      </div>
+      <a href="mypage.html" class="btn-back-mypage">マイページへ戻る</a>
+    </div>
+
+    <!-- 種別フィルタータブ -->
+    <div class="toolbar-row">
+      <div class="filter-tabs" id="typeTabs">
+        <button type="button" class="tab-btn active" data-filter="LOST">落とし物</button>
+        <button type="button" class="tab-btn" data-filter="FOUND">拾い物</button>
+        <button type="button" class="tab-btn" data-filter="ALL">すべて</button>
+      </div>
+      <span id="myItemsCount" class="items-count-text">読み込み中...</span>
+    </div>
+
+    <!-- 登録アイテム一覧グリッド -->
+    <section id="myItemsGrid" class="myitems-grid">
+      <p class="status-box">登録アイテムを読み込んでいます...</p>
+    </section>
+
+    <!-- 下部固定アクションバー（アイテム選択時にアクティブ化） -->
+    <div class="bottom-action-bar" id="bottomActionBar">
+      <div class="selected-summary">
+        <span class="selected-label">選択中：</span>
+        <span id="selectedItemName" class="selected-name">アイテムを選択してください</span>
+      </div>
+      <button type="button" id="runMatchBtn" class="btn-run-match" disabled>
+        選択したアイテムでAIマッチングする
+      </button>
+    </div>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/my-items.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>マッチング結果 - FIND IT</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/match-results.css">
+  <script src="js/api.js"></script>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="logo-wrap">
+        <span class="logo-dot"></span>
+        <span class="logo-text">FIND IT</span>
+      </a>
+      <nav class="header-nav" style="display: flex; align-items: center; gap: 20px;">
+        <a href="index.html" style="text-decoration: none; color: #64748b; font-size: 14px; font-weight: 600;">ホーム</a>
+        <a href="found-items.html" style="text-decoration: none; color: #64748b; font-size: 14px; font-weight: 600;">拾得物検索</a>
+        <a href="mypage.html" style="text-decoration: none; color: #0284c7; font-size: 14px; font-weight: 700;">マイページ</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="match-top-bar">
+      <div>
+        <h2 style="margin: 0 0 6px;">AIマッチング候補</h2>
+        <!-- 設計書要件の注意書き -->
+        <p class="warning" style="margin: 0;">※AIのスコアは所有者であることを確定・保証するものではありません。</p>
+      </div>
+
+      <div class="match-nav-actions">
+        <a href="my-items.html" class="btn-back-list">登録一覧へ戻る</a>
+        <a href="mypage.html" class="btn-back-mypage">マイページへ戻る</a>
+      </div>
+    </div>
+    
+    <div id="results-container">
+      <!-- JavaScriptで候補カードを描画 -->
+      <p class="loading">候補を検索中です...</p>
+    </div>
+  </div>
+
+  <script src="js/match-results.js"></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>拾得物一覧・検索 | FIND IT</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/found-items.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="js/api.js"></script>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="logo-wrap">
+        <span class="logo-dot"></span>
+        <span class="logo-text">FIND IT</span>
+      </a>
+      <nav class="header-nav">
+        <a href="index.html" class="nav-link">ホーム</a>
+        <a href="register.html" class="nav-link">登録する</a>
+        <a href="match-results.html" class="nav-link">AIマッチング</a>
+        <a href="mypage.html" class="nav-link">マイページ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="found-container">
+    <div class="found-top-bar">
+      <div class="found-header">
+        <h1>拾得物一覧・検索</h1>
+        <p class="found-subtitle">届け出・登録された拾得物を写真や条件から探して、返却手続きへ進めます。</p>
+      </div>
+
+      <div class="top-nav-buttons">
+        <a href="match-results.html" class="btn-ai-match">AIマッチングを見る</a>
+        <a href="mypage.html" class="btn-back-mypage">マイページへ戻る</a>
+      </div>
+    </div>
+
+    <!-- 検索フィルターフォーム -->
+    <section class="search-panel">
+      <form id="searchForm" class="search-form">
+        <div class="search-row">
+          <div class="search-group search-group-wide">
+            <label for="keywordInput">キーワード（品名・特徴・メモ）</label>
+            <input type="text" id="keywordInput" placeholder="例：Gucci、財布、定期入れ、キーホルダー..." />
+          </div>
+
+          <div class="search-group">
+            <label for="categorySelect">カテゴリ</label>
+            <select id="categorySelect">
+              <option value="ALL">すべてのカテゴリ</option>
+              <option value="財布">財布</option>
+              <option value="スマートフォン">スマートフォン</option>
+              <option value="鍵">鍵</option>
+              <option value="バッグ・かばん">バッグ・かばん</option>
+              <option value="カード・身分証">カード・身分証</option>
+              <option value="イヤホン・電子機器">イヤホン・電子機器</option>
+              <option value="傘">傘</option>
+              <option value="衣類・アクセサリー">衣類・アクセサリー</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="search-row">
+          <div class="search-group">
+            <label for="locationInput">拾得場所（文字検索）</label>
+            <input type="text" id="locationInput" placeholder="例：岡山駅、図書館、中央改札..." />
+          </div>
+
+          <div class="search-group">
+            <label for="colorInput">色</label>
+            <input type="text" id="colorInput" placeholder="例：黒、白、赤、ネイビー..." />
+          </div>
+
+          <div class="search-actions">
+            <button type="submit" class="btn-search">検索する</button>
+            <button type="button" id="resetBtn" class="btn-reset">クリア</button>
+          </div>
+        </div>
+
+        <!-- ★地図で位置・検索範囲を指定するエリア -->
+        <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #e2e8f0;">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
+            <label style="margin: 0; font-weight: 700; font-size: 14px; color: #0f172a;">
+              🗺️ 地図から検索エリアを指定（任意）
+            </label>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+              <label for="radiusSelect" style="margin: 0; font-size: 13px; color: #475569;">検索半径:</label>
+              <select id="radiusSelect" style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 13px; background: #fff;">
+                <option value="200">200m 以内</option>
+                <option value="500" selected>500m 以内</option>
+                <option value="1000">1km 以内</option>
+                <option value="2000">2km 以内</option>
+                <option value="5000">5km 以内</option>
+              </select>
+              <button type="button" id="useCurrentLocBtn" style="padding: 5px 10px; font-size: 12px; font-weight: 600; border-radius: 6px; border: 1px solid #0284c7; background: #f0f9ff; color: #0284c7; cursor: pointer;">
+                📍 現在地を指定
+              </button>
+              <button type="button" id="clearMapFilterBtn" style="display: none; padding: 5px 10px; font-size: 12px; font-weight: 600; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; color: #475569; cursor: pointer;">
+                エリア指定を解除
+              </button>
+            </div>
+          </div>
+          <p id="mapFilterStatus" style="margin: 0 0 8px; font-size: 12px; color: #64748b;">
+            地図上の探したい場所をクリックすると、その周辺（半径内）の拾得物に絞り込めます。
+          </p>
+          <div id="searchAreaMap" style="width: 100%; height: 240px; border-radius: 10px; border: 1px solid #cbd5e1; z-index: 1;"></div>
+        </div>
+      </form>
+    </section>
+
+    <!-- 検索結果件数バー -->
+    <div class="results-bar">
+      <span id="resultsCount">読み込み中...</span>
+    </div>
+
+    <!-- 拾得物カード一覧 -->
+    <section id="itemsGrid" class="items-grid">
+      <p class="status-message">拾得物を読み込んでいます...</p>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/found-items.js"></script>
+</body>
+</html>

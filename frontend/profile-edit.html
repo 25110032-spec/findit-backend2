@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ログイン情報の変更 | FIND IT</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/api.js"></script>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner mypage-header-inner">
+      <a href="index.html" class="logo-wrap">
+        <span class="logo-dot"></span>
+        <span class="logo-text">FIND IT</span>
+      </a>
+      <a href="mypage.html" class="btn-logout">マイページへ戻る</a>
+    </div>
+  </header>
+
+  <main class="mypage-container">
+    <section class="mypage-card">
+      <h1 class="mypage-section-title" style="font-size: 1.2rem; margin-bottom: 16px;">ログイン情報の変更</h1>
+
+      <form id="profileUpdateForm" class="edit-form">
+        <div>
+          <label for="editUserName" class="edit-label">表示名</label>
+          <input type="text" id="editUserName" class="edit-input" required maxlength="50" />
+        </div>
+
+        <div>
+          <label for="editUserEmail" class="edit-label">メールアドレス</label>
+          <input type="email" id="editUserEmail" class="edit-input" required />
+        </div>
+
+        <div>
+          <label for="editUserPassword" class="edit-label">
+            新しいパスワード <span class="edit-hint">（変更しない場合は空欄のまま）</span>
+          </label>
+          <input type="password" id="editUserPassword" class="edit-input" minlength="6" placeholder="6文字以上で入力" />
+        </div>
+
+        <p id="updateStatusMsg" style="margin: 0; font-size: 0.9rem; display: none;"></p>
+
+        <div class="edit-actions">
+          <button type="submit" id="saveProfileBtn" class="btn-save">変更を保存する</button>
+          <a href="mypage.html" class="btn-cancel">キャンセル</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/profile-edit.js"></script>
+</body>
+</html>

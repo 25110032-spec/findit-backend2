@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>マイページ | FIND IT</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/api.js"></script>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner mypage-header-inner">
+      <a href="index.html" class="logo-wrap">
+        <span class="logo-dot"></span>
+        <span class="logo-text">FIND IT</span>
+      </a>
+      <button id="logoutBtn" class="btn-logout">ログアウト</button>
+    </div>
+  </header>
+
+  <main class="mypage-container">
+    <!-- プロフィールカード -->
+    <section class="mypage-card profile-card">
+      <div class="profile-avatar" id="profileAvatar">U</div>
+      <div class="profile-info">
+        <span class="verified-pill">✓ メール認証済みアカウント</span>
+        <h1 class="profile-name" id="displayUserName">読み込み中...</h1>
+        <p class="profile-meta" id="displayUserEmail"></p>
+        <p class="profile-sub-meta" id="displayUserId"></p>
+      </div>
+    </section>
+
+    <!-- 返却手続き・受け渡し連絡一覧カード -->
+    <section class="mypage-card" id="returnRequestsSection">
+      <h2 class="mypage-section-title">進行中の返却手続き・連絡</h2>
+      <div id="myReturnRequestsList" style="display: flex; flex-direction: column; gap: 10px;">
+        <p style="font-size: 13px; color: #64748b; margin: 0;">読み込み中...</p>
+      </div>
+    </section>
+
+    <!-- サービスメニュー -->
+    <section class="mypage-card">
+      <h2 class="mypage-section-title">サービスメニュー</h2>
+
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <a href="register.html" class="menu-link">
+          <span>落とし物・拾い物を登録する</span>
+          <span class="menu-arrow">→</span>
+        </a>
+
+        <a href="my-items.html" class="menu-link">
+          <span>登録した落とし物・拾い物を見る（AIマッチング）</span>
+          <span class="menu-arrow">→</span>
+        </a>
+
+        <a href="found-items.html" class="menu-link">
+          <span>拾得物一覧・検索を見る</span>
+          <span class="menu-arrow">→</span>
+        </a>
+
+        <a href="profile-edit.html" class="menu-link">
+          <span>ログイン情報を変更する</span>
+          <span class="menu-arrow">→</span>
+        </a>
+
+        <a href="index.html" class="menu-link">
+          <span>ホーム画面へ戻る</span>
+          <span class="menu-arrow">→</span>
+        </a>
+      </div>
+
+      <button type="button" id="withdrawBtn" class="btn-withdraw">
+        退会する（アカウント削除）
+      </button>
+    </section>
+  </main>
+
+  <script src="js/mypage.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const listEl = document.getElementById("myReturnRequestsList");
+      if (!listEl) return;
+
+      const userId = typeof getLoggedInUserId === "function" ? getLoggedInUserId() : null;
+      if (!userId) {
+        listEl.innerHTML = '<p style="font-size:13px;color:#64748b;margin:0;">ログイン情報が取得できません。</p>';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/users/${userId}/return-requests`);
+        if (!res.ok) throw new Error();
+        const items = await res.json();
+
+        if (!items || items.length === 0) {
+          listEl.innerHTML = '<p style="font-size:13px;color:#64748b;margin:0;">現在進行中の返却手続きはありません。</p>';
+          return;
+        }
+
+        const statusMap = {
+          PENDING: "確認待ち",
+          APPROVED: "調整中",
+          COMPLETED: "返却完了",
+          REJECTED: "見送り",
+          BLOCKED: "ブロック済み"
+        };
+
+        listEl.innerHTML = items
+          .map((r) => {
+            const roleBadge =
+              r.role === "OWNER"
+                ? '<span style="background:#ccfbf1;color:#0d9488;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;">届いた申請</span>'
+                : '<span style="background:#e0f2fe;color:#0284c7;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;">申請中</span>';
+
+            const unreadCount = Number(r.unread_count || 0);
+            const unreadBadge =
+              unreadCount > 0
+                ? `<span style="background:#ef4444;color:#ffffff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;">新着 ${unreadCount}件</span>`
+                : "";
+
+            const st = statusMap[r.status] || r.status;
+            return `
+              <a href="return-request.html?publicId=${encodeURIComponent(r.public_id)}&requestId=${encodeURIComponent(r.request_id)}" class="menu-link">
+                <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  ${roleBadge}
+                  ${unreadBadge}
+                  <strong>${r.item_name}</strong>
+                  <span style="font-size:12px;color:#64748b;">(${st} / ${r.contact_method})</span>
+                </span>
+                <span class="menu-arrow">チャットへ →</span>
+              </a>
+            `;
+          })
+          .join("");
+      } catch (_) {
+        listEl.innerHTML = '<p style="font-size:13px;color:#64748b;margin:0;">返却手続き情報の取得に失敗しました。</p>';
+      }
+    });
+  </script>
+</body>
+</html>

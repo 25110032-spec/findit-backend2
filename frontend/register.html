@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>落し物・拾得物登録 | FIND IT</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/register.css">
+  <script src="js/api.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="logo-wrap">
+        <span class="logo-dot"></span>
+        <span class="logo-text">FIND IT</span>
+      </a>
+      <nav class="header-nav">
+        <a href="index.html" class="nav-link">ホーム</a>
+        <a href="found-items.html" class="nav-link">拾得物検索</a>
+        <a href="my-items.html" class="nav-link">登録一覧</a>
+        <a href="mypage.html" class="nav-link">マイページ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="register-container">
+    <div class="register-top-bar">
+      <div>
+        <h1 class="register-page-title">アイテムを登録する</h1>
+        <p class="register-page-sub">特徴や写真・日時・地図を入力すると、AIマッチングや一覧検索で照合できます。</p>
+      </div>
+      <a href="mypage.html" class="btn-back-mypage">マイページへ戻る</a>
+    </div>
+
+    <div class="register-card">
+      <form id="itemForm" action="/api/v1/items" method="POST" enctype="multipart/form-data">
+        
+        <!-- 登録種別 -->
+        <div class="form-group">
+          <label class="form-label">
+            登録種別 <span class="badge-required">必須</span>
+          </label>
+          <div class="type-selector-grid">
+            <label class="type-card">
+              <input type="radio" name="item_type" value="LOST" required>
+              <span class="type-card-body">
+                <span class="type-card-title">落し物を探す</span>
+                <span class="type-card-desc">自分の持ち物を紛失した</span>
+              </span>
+            </label>
+
+            <label class="type-card">
+              <input type="radio" name="item_type" value="FOUND" required>
+              <span class="type-card-body">
+                <span class="type-card-title">拾得物を届ける</span>
+                <span class="type-card-desc">落とし物を拾った・預かっている</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 画像アップロード ＆ AI自動入力補助 -->
+        <div class="form-group">
+          <label class="form-label" for="image">
+            画像 <span class="badge-optional">任意</span>
+          </label>
+          <div class="file-drop-box">
+            <input type="file" id="image" name="image" accept=".jpg, .jpeg, .png, .webp" class="file-input">
+            <p class="file-hint">JPG, PNG, WEBP形式（最大5MB）※写真があるとAI画像照合の精度が上がります</p>
+            <div style="margin-top: 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <button
+                type="button"
+                id="aiAutoFillBtn"
+                style="padding: 8px 14px; background: linear-gradient(135deg, #0284c7, #0d9488); color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;"
+              >
+                ✨ AIで画像から名称・カテゴリ・特徴を自動入力
+              </button>
+              <span id="aiAutoFillStatus" style="font-size: 12.5px; font-weight: 600; color: #0284c7;"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 物の名称 -->
+        <div class="form-group">
+          <label class="form-label" for="name">
+            物の名称 <span class="badge-required">必須</span>
+          </label>
+          <input type="text" id="name" name="name" class="form-control" maxlength="50" placeholder="例：黒の革製財布、iPhone 15、家の鍵" required>
+        </div>
+
+        <!-- カテゴリ ＆ 色 -->
+        <div class="form-row-2col">
+          <div class="form-group">
+            <label class="form-label" for="category">
+              カテゴリ <span class="badge-required">必須</span>
+            </label>
+            <select id="category" name="category" class="form-control" required>
+              <option value="">選択してください</option>
+              <option value="財布">財布</option>
+              <option value="スマートフォン">スマートフォン</option>
+              <option value="鍵">鍵</option>
+              <option value="バッグ・かばん">バッグ・かばん</option>
+              <option value="カード・身分証">カード・身分証</option>
+              <option value="イヤホン・電子機器">イヤホン・電子機器</option>
+              <option value="傘">傘</option>
+              <option value="衣類・アクセサリー">衣類・アクセサリー</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="color">
+              色 <span class="badge-optional">任意</span>
+            </label>
+            <input type="text" id="color" name="color" class="form-control" maxlength="20" placeholder="例：黒、ネイビー、ブラウン">
+          </div>
+        </div>
+
+        <!-- 貴重品拾得時のみ自動表示される警告＆交番入力欄 -->
+        <div id="policeNoticeBox" style="display: none; background: #fffbeb; border: 1px solid #f59e0b; border-radius: 12px; padding: 16px; margin-bottom: 18px;">
+          <p style="margin: 0 0 8px; font-size: 14px; font-weight: 800; color: #b45309;">
+            ⚠️ 貴重品の拾得に関する重要なお知らせ
+          </p>
+          <p style="margin: 0 0 12px; font-size: 13px; color: #78350f; line-height: 1.55;">
+            財布・スマートフォン・鍵・カード類などトラブルになりやすい貴重品は、当事者同士の直接受け渡しではなく、<strong>必ず最寄りの交番・警察署（または施設内の遺失物取扱窓口）へ届け出てください。</strong>
+          </p>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="police_station" style="color: #78350f;">
+              届け出た交番・警察署（または保管窓口） <span class="badge-required">必須</span>
+            </label>
+            <input
+              type="text"
+              id="police_station"
+              name="police_station"
+              class="form-control"
+              maxlength="100"
+              placeholder="例：岡山駅前交番、岡山中央警察署 遺失物係"
+            >
+          </div>
+        </div>
+
+        <!-- 発生日時 -->
+        <div class="form-group">
+          <label class="form-label" for="event_datetime">
+            発生日時 <span class="badge-required">必須</span>
+          </label>
+          <input type="datetime-local" id="event_datetime" name="event_datetime" class="form-control" required>
+        </div>
+
+        <!-- 場所（地図エリアと隠しフィールド） -->
+        <div class="form-group">
+          <label class="form-label" for="location">
+            場所 <span class="badge-required">必須</span>
+          </label>
+          <input type="text" id="location" name="location" class="form-control" maxlength="100" placeholder="地図をクリックしてピンを立てるか、場所を入力" required>
+          
+          <button type="button" id="current-location-btn" class="btn-location">現在地周辺を表示</button>
+          <div id="map" style="height: 500px; width: 100%; margin-top: 8px;"></div>
+          <p class="map-hint">※地図上をクリックするとピンが立ち、半径200mの範囲と住所が自動入力されます。</p>
+
+          <input type="hidden" id="latitude" name="latitude">
+          <input type="hidden" id="longitude" name="longitude">
+        </div>
+
+        <!-- 特徴・説明（公開） -->
+        <div class="form-group">
+          <label class="form-label" for="description">
+            公開する特徴・説明 <span class="badge-optional">任意</span>
+          </label>
+          <textarea id="description" name="description" class="form-control form-textarea" maxlength="500" placeholder="ブランド名、大まかな形状、拾得後の保管先など、一覧で公開してよい情報を入力してください"></textarea>
+        </div>
+
+        <!-- なりすまし防止用：非公開の秘密の特徴 -->
+        <div class="form-group" style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 14px;">
+          <label class="form-label" for="secret_note" style="color: #0369a1;">
+            🔒 非公開の秘密の特徴（なりすまし防止メモ） <span class="badge-optional">任意</span>
+          </label>
+          <textarea
+            id="secret_note"
+            name="secret_note"
+            class="form-control form-textarea"
+            maxlength="300"
+            placeholder="例：中に入っているカード名義、裏面の小さな傷、スマホの待受画面など（他のユーザーには一切公開されず、返却申請時の本人確認照合にのみ使用します）"
+          ></textarea>
+          <p style="margin: 6px 0 0; font-size: 12px; color: #0369a1;">
+            ※ここに書いた内容は一覧画面や詳細画面で他人に表示されません。
+          </p>
+        </div>
+
+        <div id="form-message" class="form-message"></div>
+
+        <div class="form-actions">
+          <a href="mypage.html" class="btn-cancel">キャンセル</a>
+          <button type="submit" id="submitBtn" class="btn-submit">この内容で登録する</button>
+        </div>
+
+      </form>
+    </div>
+  </main>
+
+  <script src="js/register.js" defer></script>
+</body>
+</html>
